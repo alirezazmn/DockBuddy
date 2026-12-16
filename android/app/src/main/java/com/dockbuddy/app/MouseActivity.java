@@ -107,7 +107,7 @@ public class MouseActivity extends Activity {
                 secondX = x; secondY = y;
                 return true;
             }
-            float x = e.getX(), y = e.getY();
+            if (multi) return true; // do not turn the end of a two-finger scroll into a click or pointer move\n            float x = e.getX(), y = e.getY();
             float dx = x - lastX, dy = y - lastY;
             if (Math.abs(x - downX) + Math.abs(y - downY) > SLOP) {
                 moved = true;
