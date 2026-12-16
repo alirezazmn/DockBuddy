@@ -130,3 +130,5 @@ docs/WIDGETS.md   how to write a custom widget
 ```
 
 Settings live next to the exe: `config.json` holds the name, port and token, `deck.json` holds the page order, `pages/*.json` holds one file per page, and `icons/` holds custom button images.
+
+<!-- Touchpad build verification trigger -->
