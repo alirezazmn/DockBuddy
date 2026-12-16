@@ -24,6 +24,8 @@ public class ApiClient {
     }
 
     private static final ExecutorService POOL = Executors.newFixedThreadPool(3);
+    // Mouse events must stay ordered (button down must never arrive after button up).
+    private static final ExecutorService MOUSE_POOL = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private final String base;
@@ -141,6 +143,15 @@ public class ApiClient {
                 }
                 final String e = err;
                 MAIN.post(new Runnable() { @Override public void run() { cb.onDone(e); } });
+            }
+        });
+    }
+
+    /** Sends mouse events on one ordered background queue to preserve click/drag order. */
+    public void postMouse(final JSONObject body) {
+        MOUSE_POOL.execute(new Runnable() {
+            @Override public void run() {
+                try { request("POST", "/api/mouse", body); } catch (Exception ignored) { }
             }
         });
     }
