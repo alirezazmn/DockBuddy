@@ -40,6 +40,12 @@
             android:label="@string/app_name" />
 
         <activity
+            android:name=".MouseActivity"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:label="Mouse pad" />
+
+        <activity
             android:name=".PopcornActivity"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|keyboardHidden"
