@@ -74,6 +74,25 @@ app.MapGet("/api/nowplaying", async () => await media.GetAsync());
 
 app.MapPost("/api/action", async (ActionRequest req) => Results.Json(await runner.RunAsync(req), ConfigStore.Json));
 
+// Authenticated touchpad input from the Android companion. Relative motion works across
+// the full Windows virtual desktop, including multi-monitor setups.
+app.MapPost("/api/mouse", (MouseRequest req) =>
+{
+    if (!OperatingSystem.IsWindows()) return Results.Json(new { ok = false, error = "Mouse input requires Windows" }, statusCode: 501);
+    switch (req.Action)
+    {
+        case "move": DockBuddy.Server.Platform.Win32.MoveMouse(req.Dx, req.Dy); break;
+        case "leftDown": DockBuddy.Server.Platform.Win32.MouseButton(DockBuddy.Server.Platform.Win32.MOUSEEVENTF_LEFTDOWN); break;
+        case "leftUp": DockBuddy.Server.Platform.Win32.MouseButton(DockBuddy.Server.Platform.Win32.MOUSEEVENTF_LEFTUP); break;
+        case "leftClick": DockBuddy.Server.Platform.Win32.MouseClick(DockBuddy.Server.Platform.Win32.MOUSEEVENTF_LEFTDOWN, DockBuddy.Server.Platform.Win32.MOUSEEVENTF_LEFTUP); break;
+        case "rightClick": DockBuddy.Server.Platform.Win32.MouseClick(DockBuddy.Server.Platform.Win32.MOUSEEVENTF_RIGHTDOWN, DockBuddy.Server.Platform.Win32.MOUSEEVENTF_RIGHTUP); break;
+        case "scroll": DockBuddy.Server.Platform.Win32.MouseWheel(req.Wheel, false); break;
+        case "hscroll": DockBuddy.Server.Platform.Win32.MouseWheel(req.Wheel, true); break;
+        default: return Results.BadRequest(new { ok = false, error = "Unknown mouse action" });
+    }
+    return Results.Ok(new { ok = true });
+});
+
 // Toggle buttons: which ones are currently showing their second state (kept in memory; resets when the server restarts).
 var toggles = new System.Collections.Concurrent.ConcurrentDictionary<string, bool>();
 app.MapGet("/api/toggles", () => toggles.Where(t => t.Value).ToDictionary(t => t.Key, t => true));
@@ -179,6 +198,7 @@ if (!gui)
 await DockBuddy.Server.Gui.GuiLauncher.RunHostWithTrayAsync(app, new DockBuddy.Server.Gui.ServerInfo(cfg.Name, cfg.Port, cfg.Token, addresses, store), startHidden);
 #endif
 
+public record MouseRequest(string Action, int Dx = 0, int Dy = 0, int Wheel = 0);
 public record MixerRequest(string? Name, int? Level, bool? Mute);
 public record MicRequest(int? Level, JsonElement? Mute);
 public record VolumeRequest(int? Level, JsonElement? Mute);

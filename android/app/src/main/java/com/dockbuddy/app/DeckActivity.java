@@ -518,10 +518,11 @@ public class DeckActivity extends Activity implements DeckHost {
     }
 
     private void mainMenu() {
-        final String[] items = {"Popcorn mode", "PC monitor", "Wake PC", "Check for update (" + AppUpdater.installedName(this) + ")", "Change PC"};
+        final String[] items = {"Mouse pad", "Popcorn mode", "PC monitor", "Wake PC", "Check for update (" + AppUpdater.installedName(this) + ")", "Change PC"};
         new AlertDialog.Builder(this).setItems(items, new DialogInterface.OnClickListener() {
             @Override public void onClick(DialogInterface d, int which) {
                 String item = items[which];
+                if (item.equals("Mouse pad")) { startActivity(new Intent(DeckActivity.this, MouseActivity.class)); return; }
                 if (item.equals("Popcorn mode")) { startActivity(new Intent(DeckActivity.this, PopcornActivity.class)); return; }
                 if (item.equals("PC monitor")) { startActivity(new Intent(DeckActivity.this, MonitorActivity.class)); return; }
                 if (item.equals("Wake PC")) { wakePc(); return; }

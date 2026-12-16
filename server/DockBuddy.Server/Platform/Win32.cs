@@ -4,7 +4,15 @@ namespace DockBuddy.Server.Platform;
 
 internal static class Win32
 {
+    public const uint INPUT_MOUSE = 0;
     public const uint INPUT_KEYBOARD = 1;
+    public const uint MOUSEEVENTF_MOVE = 0x0001;
+    public const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
+    public const uint MOUSEEVENTF_LEFTUP = 0x0004;
+    public const uint MOUSEEVENTF_RIGHTDOWN = 0x0008;
+    public const uint MOUSEEVENTF_RIGHTUP = 0x0010;
+    public const uint MOUSEEVENTF_WHEEL = 0x0800;
+    public const uint MOUSEEVENTF_HWHEEL = 0x1000;
     public const uint KEYEVENTF_KEYUP = 0x0002;
     public const uint KEYEVENTF_EXTENDEDKEY = 0x0001;
 
@@ -44,6 +52,21 @@ internal static class Win32
 
     [DllImport("user32.dll", SetLastError = true)]
     public static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
+
+    public static void MoveMouse(int dx, int dy) => SendMouse(dx, dy, 0, MOUSEEVENTF_MOVE);
+    public static void MouseButton(uint flags) => SendMouse(0, 0, 0, flags);
+    public static void MouseClick(uint down, uint up) => SendInput(2, new[]
+    {
+        new INPUT { type = INPUT_MOUSE, u = new INPUTUNION { mi = new MOUSEINPUT { dwFlags = down } } },
+        new INPUT { type = INPUT_MOUSE, u = new INPUTUNION { mi = new MOUSEINPUT { dwFlags = up } } }
+    }, Marshal.SizeOf<INPUT>());
+    public static void MouseWheel(int delta, bool horizontal)
+    {
+        if (delta == 0) return;
+        SendMouse(0, 0, unchecked((uint)delta), horizontal ? MOUSEEVENTF_HWHEEL : MOUSEEVENTF_WHEEL);
+    }
+    private static void SendMouse(int dx, int dy, uint data, uint flags) =>
+        SendInput(1, new[] { new INPUT { type = INPUT_MOUSE, u = new INPUTUNION { mi = new MOUSEINPUT { dx = dx, dy = dy, mouseData = data, dwFlags = flags } } } }, Marshal.SizeOf<INPUT>());
 
     [DllImport("user32.dll")]
     public static extern bool LockWorkStation();
